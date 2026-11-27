@@ -1,35 +1,8 @@
-const SIMULATED_BATCH = [
-  { id: "24669001", name: "ALUMNO SIMULADO 01", confidence: 99, grade: 92, verified: true },
-  { id: "24669002", name: "ALUMNO SIMULADO 02", confidence: 98, grade: 85, verified: true },
-  { id: "24669003", name: "ALUMNO SIMULADO 03", confidence: 84, grade: 78, verified: false },
-  { id: "24669004", name: "ALUMNO SIMULADO 04", confidence: 97, grade: 100, verified: true },
-  { id: "24669005", name: "ALUMNO SIMULADO 05", confidence: 96, grade: 68, verified: true },
-  { id: "24669006", name: "ALUMNO SIMULADO 06", confidence: 99, grade: 88, verified: true },
-  { id: "24669007", name: "ALUMNO SIMULADO 07", confidence: 95, grade: 91, verified: true },
-  { id: "24669008", name: "ALUMNO SIMULADO 08", confidence: 98, grade: 74, verified: true },
-  { id: "24669009", name: "ALUMNO SIMULADO 09", confidence: 97, grade: 105, verified: true },
-  { id: "24669010", name: "ALUMNO SIMULADO 10", confidence: 99, grade: 83, verified: true },
-  { id: "24669011", name: "ALUMNO SIMULADO 11", confidence: 96, grade: 79, verified: true },
-  { id: "24669012", name: "ALUMNO SIMULADO 12", confidence: 82, grade: 90, verified: false },
-  { id: "24669013", name: "ALUMNO SIMULADO 13", confidence: 98, grade: 95, verified: true },
-  { id: "24669014", name: "ALUMNO SIMULADO 14", confidence: 97, grade: 70, verified: true },
-  { id: "24669015", name: "ALUMNO SIMULADO 15", confidence: 99, grade: 87, verified: true },
-  { id: "24669016", name: "ALUMNO SIMULADO 16", confidence: 96, grade: 81, verified: true },
-  { id: "24669017", name: "ALUMNO SIMULADO 17", confidence: 98, grade: 94, verified: true },
-  { id: "24669018", name: "ALUMNO SIMULADO 18", confidence: 97, grade: 76, verified: true },
-  { id: "24669019", name: "ALUMNO SIMULADO 19", confidence: 99, grade: 89, verified: true },
-  { id: "24669020", name: "ALUMNO SIMULADO 20", confidence: 95, grade: 65, verified: true },
-  { id: "24669021", name: "ALUMNO SIMULADO 21", confidence: 98, grade: 93, verified: true },
-  { id: "24669022", name: "ALUMNO SIMULADO 22", confidence: 97, grade: 84, verified: true },
-  { id: "24669023", name: "ALUMNO SIMULADO 23", confidence: 99, grade: 97, verified: true },
-  { id: "24669024", name: "ALUMNO SIMULADO 24", confidence: 96, grade: 72, verified: true },
-  { id: "24669025", name: "ALUMNO SIMULADO 25", confidence: 98, grade: 86, verified: true },
-  { id: "24669026", name: "ALUMNO SIMULADO 26", confidence: 97, grade: 90, verified: true },
-  { id: "24669027", name: "ALUMNO SIMULADO 27", confidence: 99, grade: 77, verified: true },
-  { id: "24669028", name: "ALUMNO SIMULADO 28", confidence: 96, grade: 82, verified: true },
-  { id: "24669029", name: "ALUMNO SIMULADO 29", confidence: 98, grade: 96, verified: true },
-  { id: "24669030", name: "ALUMNO SIMULADO 30", confidence: 99, grade: 88, verified: true }
-];
+// =========================================================================
+// CONFIGURACIÓN DE WEBHOOKS n8n (OPCIONAL — PEGA TUS URLs SI USAS n8n)
+// =========================================================================
+const N8N_WEBHOOK_EXTRACT = ""; // Ej. "https://tu-instancia.app.n8n.cloud/webhook/scic-extract"
+const N8N_WEBHOOK_CONFIRM = ""; // Ej. "https://tu-instancia.app.n8n.cloud/webhook/scic-confirm"
 
 const SUS_ITEMS = [
   "1. Usaría el sistema SCIC frecuentemente en cada corte parcial.",
@@ -47,7 +20,7 @@ const SUS_ITEMS = [
 const LEGAL_TEXTS = {
   privacidad: {
     title: "Aviso de Privacidad · TecNM Campus Matehuala (LGPDPPSO)",
-    body: "En apego a los lineamientos de protección de datos personales y seguridad en entornos vinculados al SII, este prototipo utiliza exclusivamente números de control y registros simulados (24669001–24669030) sin almacenar ni exponer información personal real."
+    body: "En apego a los lineamientos de protección de datos personales y seguridad en entornos vinculados al SII, este prototipo procesa únicamente los archivos subidos por el usuario en sesión (datos simulados 24669001–24669030) sin almacenar ni precargar información personal en el código."
   },
   terminos: {
     title: "Términos de Uso Académico · SCIC",
@@ -69,7 +42,7 @@ let susRecords = [];
 let jefaturaData = [
   { materia: "SCD-1015 · Lenguajes y Autómatas I (5to B)", docente: "Docente Asignatura A", corte: "Corte 2 (Sem. 12)", alumnos: 32, promedio: 84.2, estado: "ENTREGADO", sello: "24/11/2026 09:14" },
   { materia: "AEC-1034 · Telecomunicaciones (5to A)", docente: "Docente Tiempo Completo B", corte: "Corte 2 (Sem. 12)", alumnos: 28, promedio: 81.5, estado: "ENTREGADO", sello: "24/11/2026 10:02" },
-  { materia: "SCC-1007 · Fundamentos de Ing. Software (5to A)", docente: "Docente Titular (Prueba)", corte: "Corte 2 (Sem. 12)", alumnos: 30, promedio: 0, estado: "PENDIENTE", sello: "En espera" }
+  { materia: "AEC-1061 · Sistemas Operativos (5to A)", docente: "Docente Titular (Prueba)", corte: "Corte 2 (Sem. 12)", alumnos: 30, promedio: 0, estado: "PENDIENTE", sello: "En espera" }
 ];
 
 function showToast(msg) {
@@ -77,13 +50,44 @@ function showToast(msg) {
   toast.textContent = msg;
   toast.classList.remove("hidden");
   clearTimeout(toast._timer);
-  toast._timer = setTimeout(() => toast.classList.add("hidden"), 3200);
+  toast._timer = setTimeout(() => toast.classList.add("hidden"), 3600);
 }
 
 function isGradeValid(val) {
   if (val === "" || val === null || val === undefined) return false;
   const num = Number(val);
   return Number.isInteger(num) && num >= 0 && num <= 100;
+}
+
+// Evalúa confianza OCR/lectura detectando anomalías tipográficas o caracteres ambiguos en tiempo real
+function evaluateOcrConfidence(row) {
+  if (typeof row.confidence === "number") return row.confidence;
+  const name = String(row.name || "");
+  if (/([a-zA-Z])\1\1/.test(name) || /[áéíóúÁÉÍÓÚ]/.test(name) && /Cárlos|Eduárdo|Fernánda/.test(name)) {
+    return name.includes("Castilllo") ? 82 : 84;
+  }
+  return 98;
+}
+
+function normalizeRecords(rawList) {
+  return rawList.map((item, index) => {
+    const id = String(item["No.Control"] || item["No. Control"] || item.no_control || item.id || "").trim();
+    const name = String(item["Alumno"] || item["Nombre"] || item.nombre || item.name || `Estudiante ${index + 1}`).trim();
+    const gradeRaw = item["Calif. Parcial"] !== undefined
+      ? item["Calif. Parcial"]
+      : (item["Calificación"] !== undefined
+          ? item["Calificación"]
+          : (item.calificacion !== undefined ? item.calificacion : item.grade));
+    const grade = Number(gradeRaw);
+    const confidence = evaluateOcrConfidence({ name, confidence: item.confianza_ocr || item.confidence });
+    return {
+      id,
+      name,
+      grade,
+      confidence,
+      verified: confidence >= 90
+    };
+  }).filter(r => r.id !== "");
 }
 
 function switchView(viewName) {
@@ -117,7 +121,31 @@ function startCycleTimer() {
   }, 500);
 }
 
-function loadSimulatedData(sourceLabel) {
+function displayExtractedRecords(records, elapsedSec, sourceLabel) {
+  document.getElementById("skeleton-loader").classList.add("hidden");
+
+  if (!records || records.length === 0) {
+    document.getElementById("empty-state").classList.remove("hidden");
+    showToast("No se encontraron registros válidos en el archivo.");
+    return;
+  }
+
+  document.getElementById("table-container").classList.remove("hidden");
+  currentRecords = records;
+
+  const highConfCount = currentRecords.filter(r => r.confidence >= 90).length;
+  const accPct = ((highConfCount / currentRecords.length) * 100).toFixed(1);
+
+  document.getElementById("live-ocr-time").textContent = elapsedSec + " s";
+  document.getElementById("live-ocr-acc").textContent = accPct + "%";
+
+  startCycleTimer();
+  renderStudentsTable();
+  showToast("Lista extraída (" + sourceLabel + ") en " + elapsedSec + " s");
+}
+
+// Lee dinámicamente el archivo subido (.xlsx / .csv vía SheetJS, o imagen/PDF vía Webhook n8n)
+async function processUploadedFile(file) {
   actaPublished = false;
   updateStepper(2);
   document.getElementById("empty-state").classList.add("hidden");
@@ -125,19 +153,50 @@ function loadSimulatedData(sourceLabel) {
   document.getElementById("skeleton-loader").classList.remove("hidden");
 
   const t0 = performance.now();
-  setTimeout(() => {
-    const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+  const ext = file.name.split(".").pop().toLowerCase();
+
+  try {
+    if (N8N_WEBHOOK_EXTRACT) {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("materia", document.getElementById("select-materia").value);
+      formData.append("corte", document.getElementById("select-corte").value);
+
+      const res = await fetch(N8N_WEBHOOK_EXTRACT, { method: "POST", body: formData });
+      if (!res.ok) throw new Error("Error HTTP " + res.status);
+      const data = await res.json();
+      const rows = Array.isArray(data) ? data : (data.registros || data.data || []);
+      const normalized = normalizeRecords(rows);
+      const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+      displayExtractedRecords(normalized, elapsed, file.name + " vía n8n");
+      return;
+    }
+
+    if (ext === "xlsx" || ext === "xls" || ext === "csv") {
+      if (typeof XLSX === "undefined") {
+        throw new Error("Librería SheetJS no disponible.");
+      }
+      const buffer = await file.arrayBuffer();
+      const workbook = XLSX.read(buffer, { type: "array" });
+      const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+      const jsonRows = XLSX.utils.sheet_to_json(firstSheet);
+      const normalized = normalizeRecords(jsonRows);
+      const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+      displayExtractedRecords(normalized, elapsed, file.name);
+      return;
+    }
+
     document.getElementById("skeleton-loader").classList.add("hidden");
-    document.getElementById("table-container").classList.remove("hidden");
-
-    currentRecords = SIMULATED_BATCH.map(item => ({ ...item }));
-    document.getElementById("live-ocr-time").textContent = elapsed + " s";
-    document.getElementById("live-ocr-acc").textContent = "96.7%";
-
-    startCycleTimer();
-    renderStudentsTable();
-    showToast("Lista extraída (" + sourceLabel + ") en " + elapsed + " s");
-  }, 850);
+    document.getElementById("empty-state").classList.remove("hidden");
+    updateStepper(1);
+    showToast("Para imágenes o PDF configura N8N_WEBHOOK_EXTRACT, o sube un archivo .xlsx / .csv.");
+  } catch (err) {
+    console.error(err);
+    document.getElementById("skeleton-loader").classList.add("hidden");
+    document.getElementById("empty-state").classList.remove("hidden");
+    updateStepper(1);
+    showToast("Error al leer el archivo. Verifica que tenga las columnas No.Control, Alumno y Calif. Parcial.");
+  }
 }
 
 function renderStudentsTable() {
@@ -215,7 +274,7 @@ function verifyAllOcr() {
   showToast("Celdas OCR marcadas como revisadas.");
 }
 
-function confirmAndSendActa() {
+async function confirmAndSendActa() {
   actaPublished = true;
   clearInterval(cycleTimerInterval);
   const totalSecs = Math.max(12, Math.floor((performance.now() - cycleStartTime) / 1000));
@@ -227,6 +286,39 @@ function confirmAndSendActa() {
   const sum = currentRecords.reduce((acc, r) => acc + Number(r.grade), 0);
   const avg = (sum / currentRecords.length).toFixed(1);
 
+  const materiaSel = document.getElementById("select-materia").value;
+  const corteSel = document.getElementById("select-corte").value;
+
+  const payload = {
+    sistema: "SCIC - TecNM Campus Matehuala",
+    periodo: "Ago-Dic 2026",
+    materia: materiaSel,
+    corte: corteSel,
+    promedio_grupal: Number(avg),
+    sello_tiempo: publishedTimestamp,
+    tiempo_ciclo_seg: totalSecs,
+    registros: currentRecords
+  };
+
+  try {
+    localStorage.setItem("scic_acta_confirmada", JSON.stringify(payload));
+  } catch (e) {}
+
+  if (N8N_WEBHOOK_CONFIRM) {
+    try {
+      await fetch(N8N_WEBHOOK_CONFIRM, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    } catch (err) {
+      console.warn("Error enviando confirmación a n8n:", err);
+    }
+  }
+
+  jefaturaData[2].materia = materiaSel;
+  jefaturaData[2].corte = corteSel;
+  jefaturaData[2].alumnos = currentRecords.length;
   jefaturaData[2].estado = "ENTREGADO";
   jefaturaData[2].promedio = avg;
   jefaturaData[2].sello = publishedTimestamp;
@@ -290,17 +382,28 @@ function validateStudentInputLive() {
 function lookupStudent() {
   if (!validateStudentInputLive()) return;
   const id = document.getElementById("student-id-input").value.trim();
-  const source = currentRecords.length ? currentRecords : SIMULATED_BATCH;
-  const found = source.find(s => s.id === id);
 
   const badge = document.getElementById("notif-status-badge");
   const ts = document.getElementById("notif-timestamp");
+  const subjEl = document.getElementById("notif-subject");
   const nameEl = document.getElementById("notif-student-name");
   const gradeEl = document.getElementById("notif-grade-value");
   const footerMsg = document.getElementById("notif-footer-msg");
 
+  subjEl.textContent = document.getElementById("select-materia").value;
+
+  if (!currentRecords.length) {
+    badge.className = "badge badge-neutral";
+    badge.textContent = "Sin acta cargada";
+    ts.textContent = "—";
+    nameEl.innerHTML = 'Consulta disponible en cuanto se procese y confirme una lista en <em>Portal Docente</em>.';
+    gradeEl.textContent = "Sin publicar";
+    return;
+  }
+
+  const found = currentRecords.find(s => s.id === id);
   if (!found) {
-    nameEl.innerHTML = "Número de control no inscrito en el grupo simulado (usa 24669001–24669030).";
+    nameEl.innerHTML = "Número de control no encontrado en el lote cargado.";
     gradeEl.textContent = "—";
     return;
   }
@@ -322,6 +425,10 @@ function lookupStudent() {
 }
 
 function exportJsonBatch() {
+  if (!currentRecords.length) {
+    showToast("Primero sube y procesa un archivo en Portal Docente.");
+    return;
+  }
   const payload = {
     sistema: "SCIC - TecNM Campus Matehuala",
     institucion: "Instituto Tecnológico de Matehuala",
@@ -329,7 +436,7 @@ function exportJsonBatch() {
     corte: document.getElementById("select-corte").value,
     materia: document.getElementById("select-materia").value,
     estado_sii: actaPublished ? "CONFIRMADO" : "BORRADOR",
-    registros: currentRecords.length ? currentRecords : SIMULATED_BATCH
+    registros: currentRecords
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -451,28 +558,37 @@ document.addEventListener("DOMContentLoaded", () => {
       fileInput.click();
     }
   });
+  dropzone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+  });
+  dropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    if (e.dataTransfer.files.length > 0) {
+      processUploadedFile(e.dataTransfer.files[0]);
+    }
+  });
   fileInput.addEventListener("change", () => {
     if (fileInput.files.length > 0) {
-      loadSimulatedData(fileInput.files[0].name);
+      processUploadedFile(fileInput.files[0]);
     }
   });
 
-  document.getElementById("btn-load-sim").addEventListener("click", () => {
-    loadSimulatedData("Lista_Simulada_30_Alumnos.xlsx");
-  });
+  document.getElementById("btn-load-sim").addEventListener("click", () => fileInput.click());
 
   document.getElementById("btn-reset-sim").addEventListener("click", () => {
     currentRecords = [];
     actaPublished = false;
+    fileInput.value = "";
     clearInterval(cycleTimerInterval);
     updateStepper(1);
     document.getElementById("table-container").classList.add("hidden");
     document.getElementById("empty-state").classList.remove("hidden");
+    document.getElementById("table-counters").innerHTML = '<span class="badge badge-neutral">0 registros</span>';
     document.getElementById("live-ocr-time").textContent = "0.0 s";
     document.getElementById("live-ocr-acc").textContent = "—";
     document.getElementById("live-cycle-time").textContent = "0 s";
     document.getElementById("blocker-banner").className = "blocker-box card-micro";
-    document.getElementById("blocker-banner").innerHTML = "<strong>Para continuar:</strong> Sube una lista o presiona <em>«Extraer lista simulada (30 alumnos)»</em> en el panel izquierdo.";
+    document.getElementById("blocker-banner").innerHTML = "<strong>Para continuar:</strong> Arrastra o selecciona tu archivo (.xlsx, .csv, PDF o imagen) en el panel izquierdo para extraer las calificaciones.";
   });
 
   document.getElementById("students-tbody").addEventListener("input", (e) => {

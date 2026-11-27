@@ -93,9 +93,9 @@
               <div class="field-group">
                 <label for="select-materia">Asignatura y Grupo</label>
                 <select id="select-materia" class="input-pill">
+                  <option value="AEC-1061 · Sistemas Operativos (5to A)" selected>AEC-1061 · Sistemas Operativos (5to "A")</option>
                   <option value="SCC-1007 · Fundamentos de Ing. Software (5to A)">SCC-1007 · Fundamentos de Ing. Software (5to "A")</option>
                   <option value="SCD-1015 · Lenguajes y Autómatas I (5to B)">SCD-1015 · Lenguajes y Autómatas I (5to "B")</option>
-                  <option value="AEC-1034 · Fundamentos de Telecomunicaciones (5to A)">AEC-1034 · Fundamentos de Telecomunicaciones (5to "A")</option>
                 </select>
               </div>
               <div class="field-group">
@@ -123,7 +123,7 @@
             <!-- UN ÚNICO CTA DOMINANTE + ACCIÓN TERCIARIA SUBORDINADA -->
             <div class="action-stack">
               <button type="button" id="btn-load-sim" class="btn-pill btn-primary full-width">
-                Extraer lista simulada (30 alumnos)
+                Seleccionar archivo local (.xlsx / .csv / img)
               </button>
               <button type="button" id="btn-reset-sim" class="link-tertiary">
                 Limpiar tabla y reiniciar flujo
@@ -163,7 +163,7 @@
 
             <!-- REGLA UX: DI QUÉ FALTA PARA CONTINUAR -->
             <div id="blocker-banner" class="blocker-box card-micro" role="status">
-              <strong>Para continuar:</strong> Sube una lista o presiona <em>«Extraer lista simulada (30 alumnos)»</em> en el panel izquierdo.
+              <strong>Para continuar:</strong> Sube una lista o presiona <em>«Seleccionar archivo local (.xlsx / .csv / img)»</em> en el panel izquierdo.
             </div>
 
             <!-- SKELETON LOADER -->
@@ -178,7 +178,7 @@
             <!-- ESTADO VACÍO -->
             <div id="empty-state" class="empty-box card-micro">
               <p><strong>No hay calificaciones extraídas todavía</strong></p>
-              <p class="muted-text">Al procesar una lista se cargarán 30 registros simulados (24669001–24669030) con alertas automáticas de rango y confianza OCR.</p>
+              <p class="muted-text">Cero registros precargados en código. Sube tu hoja de cálculo (.xlsx / .csv) o conéctalo vía Webhook n8n para procesar las filas reales.</p>
             </div>
 
             <!-- TABLA DE PRE-VALIDACIÓN -->
@@ -316,8 +316,8 @@
               <span class="badge badge-neutral" id="notif-status-badge">En espera de confirmación docente</span>
               <span class="muted-text num-tab" id="notif-timestamp">—</span>
             </div>
-            <h3 id="notif-subject">SCC-1007 · Fundamentos de Ingeniería de Software (5to "A")</h3>
-            <p id="notif-student-name">Estudiante simulado: <strong class="num-tab">24669001 — ALUMNO SIMULADO 01</strong></p>
+            <h3 id="notif-subject">AEC-1061 · Sistemas Operativos (5to "A")</h3>
+            <p id="notif-student-name">Estudiante simulado: <strong class="num-tab">24669001 — Aguilar Mendoza Sofia Valeria</strong></p>
             <div class="notif-grade-row">
               <span>Calificación Corte 2 (Semana 12):</span>
               <strong class="grade-display num-tab" id="notif-grade-value">Sin publicar</strong>
@@ -462,6 +462,7 @@
   <!-- TOAST -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
