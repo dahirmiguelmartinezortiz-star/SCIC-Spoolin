@@ -1,8 +1,8 @@
 // =========================================================================
-// CONFIGURACIÓN DE WEBHOOKS n8n (OPCIONAL — PEGA TUS URLs SI USAS n8n)
+// CONFIGURACIÓN DE WEBHOOKS n8n (PEGA TU URL DEL NODO 1 DE n8n ABAJO)
 // =========================================================================
-const N8N_WEBHOOK_EXTRACT = ""; // Ej. "https://tu-instancia.app.n8n.cloud/webhook/scic-extract"
-const N8N_WEBHOOK_CONFIRM = ""; // Ej. "https://tu-instancia.app.n8n.cloud/webhook/scic-confirm"
+const N8N_WEBHOOK_EXTRACT = "";
+const N8N_WEBHOOK_CONFIRM = "https://scic.app.n8n.cloud/webhook/scic-recepcion-acta";
 
 const SUS_ITEMS = [
   "1. Usaría el sistema SCIC frecuentemente en cada corte parcial.",
@@ -50,7 +50,7 @@ function showToast(msg) {
   toast.textContent = msg;
   toast.classList.remove("hidden");
   clearTimeout(toast._timer);
-  toast._timer = setTimeout(() => toast.classList.add("hidden"), 3600);
+  toast._timer = setTimeout(() => toast.classList.add("hidden"), 4000);
 }
 
 function isGradeValid(val) {
@@ -71,13 +71,11 @@ function evaluateOcrConfidence(row) {
 
 function normalizeRecords(rawList) {
   return rawList.map((item, index) => {
-    const id = String(item["No.Control"] || item["No. Control"] || item.no_control || item.id || "").trim();
-    const name = String(item["Alumno"] || item["Nombre"] || item.nombre || item.name || `Estudiante ${index + 1}`).trim();
-    const gradeRaw = item["Calif. Parcial"] !== undefined
-      ? item["Calif. Parcial"]
-      : (item["Calificación"] !== undefined
-          ? item["Calificación"]
-          : (item.calificacion !== undefined ? item.calificacion : item.grade));
+    const id = String(item.no_control || item["No.Control"] || item["No. Control"] || item.id || "").trim();
+    const name = String(item.alumno || item["Alumno"] || item["Nombre"] || item.nombre || `Estudiante ${index + 1}`).trim();
+    const gradeRaw = item["calif. parcial"] !== undefined
+      ? item["calif. parcial"]
+      : (item["Calif. Parcial"] !== undefined ? item["Calif. Parcial"] : item.grade);
     const grade = Number(gradeRaw);
     const confidence = evaluateOcrConfidence({ name, confidence: item.confianza_ocr || item.confidence });
     return {
@@ -288,31 +286,39 @@ async function confirmAndSendActa() {
 
   const materiaSel = document.getElementById("select-materia").value;
   const corteSel = document.getElementById("select-corte").value;
+  const folioGenerado = "SCIC-2026-" + Math.floor(100 + Math.random() * 900);
 
   const payload = {
+    folio: folioGenerado,
     sistema: "SCIC - TecNM Campus Matehuala",
     periodo: "Ago-Dic 2026",
     materia: materiaSel,
     corte: corteSel,
+    estado_sii: "CONFIRMADO",
     promedio_grupal: Number(avg),
+    timestamp: publishedTimestamp,
     sello_tiempo: publishedTimestamp,
     tiempo_ciclo_seg: totalSecs,
     registros: currentRecords
   };
 
   try {
+    localStorage.setItem("scic_sii_payload", JSON.stringify(payload));
     localStorage.setItem("scic_acta_confirmada", JSON.stringify(payload));
   } catch (e) {}
 
-  if (N8N_WEBHOOK_CONFIRM) {
+  let n8nStatusMsg = "";
+  if (N8N_WEBHOOK_CONFIRM && !N8N_WEBHOOK_CONFIRM.startsWith("PEGA_AQUI")) {
     try {
       await fetch(N8N_WEBHOOK_CONFIRM, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        mode: "no-cors",
         body: JSON.stringify(payload)
       });
+      n8nStatusMsg = " + Flujo n8n y correos disparados";
     } catch (err) {
       console.warn("Error enviando confirmación a n8n:", err);
+      n8nStatusMsg = " (No se pudo conectar a n8n; revisa si está activo)";
     }
   }
 
@@ -331,7 +337,7 @@ async function confirmAndSendActa() {
   updateStepper(3);
   document.getElementById("confirm-modal").classList.add("hidden");
   renderJefaturaTable();
-  showToast("Acta registrada en SII (" + totalSecs + " s). Avisos emitidos.");
+  showToast("Acta registrada en SII (" + totalSecs + " s)" + n8nStatusMsg + ".");
 }
 
 function renderJefaturaTable() {
