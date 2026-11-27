@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCIC // TecNM Campus Matehuala — Sistema de Carga Inteligente de Calificaciones Parciales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ENCABEZADO INSTITUCIONAL (TECNM CAMPUS MATEHUALA) -->
+    <header class="brand-header card-outer">
+      <div class="brand-left">
+        <img src="assets/TecNM_CampusMatehuala.png" alt="Emblema oficial del Instituto Tecnológico de Matehuala (TecNM)" class="inst-logo" />
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-name">TECNM CAMPUS MATEHUALA · SCIC</h1>
+            <span class="badge badge-inst">Periodo Ago–Dic 2026</span>
+          </div>
+          <p class="brand-tagline">Sistema de Carga Inteligente de Calificaciones Parciales (3 Momentos) · Integración con SII</p>
+          <p class="session-meta">Sesión de prueba · Rol: Docente / Jefatura / Estudiante · Control: 24660179</p>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="Módulos del sistema">
+        <button type="button" class="pill-btn active" data-view="docente">Portal Docente</button>
+        <button type="button" class="pill-btn" data-view="jefatura">
+          Tablero Jefatura
+          <span class="badge badge-neutral" id="badge-jefatura-count">2/3</span>
+        </button>
+        <button type="button" class="pill-btn" data-view="estudiante">
+          Vista Estudiante
+          <span class="badge badge-neutral" id="badge-student-alert">En espera</span>
+        </button>
+        <button type="button" class="pill-btn" data-view="sus">Pruebas SUS</button>
+      </nav>
+    </header>
+
+    <!-- STEPPER DE PROGRESO OPERATIVO -->
+    <section class="stepper-bar card-outer" aria-label="Progreso del flujo">
+      <div class="step-item active" id="step-1">
+        <span class="step-num">1</span>
+        <span class="step-label">Cargar lista parcial</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step-item" id="step-2">
+        <span class="step-num">2</span>
+        <span class="step-label">Pre-validar OCR y reglas</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step-item" id="step-3">
+        <span class="step-num">3</span>
+        <span class="step-label">Confirmar SII y notificar</span>
+      </div>
+      <span class="step-compact" id="step-compact-label">Paso 1 de 3</span>
+    </section>
+
+    <!-- =========================================================
+         VISTA 01 & 02: PORTAL DOCENTE (SPLIT SCREEN)
+         ========================================================= -->
+    <main id="view-docente" class="view-section">
+      <div class="split-layout">
+        <!-- PANEL IZQUIERDO: ENTRADA Y REGLAS ANTES DEL ERROR -->
+        <aside class="card-outer panel-left">
+          <div class="card-inner bg-soft">
+            <h2 class="section-title">1. Cargar Lista Parcial</h2>
+            <p class="muted-text">
+              Sube tu archivo en JPG, PNG, PDF o XLSX (máx. 10 MB). El flujo automatizado extrae números de control y calificaciones sin cambiar tu formato habitual.
+            </p>
+
+            <!-- REGLA UX: MOSTRAR REGLAS ANTES DEL ERROR -->
+            <div class="rules-box card-micro">
+              <div class="rules-header">
+                <strong>Lineamientos académicos TecNM (Cap. 5)</strong>
+                <button type="button" class="tooltip-trigger" id="tooltip-btn" aria-expanded="false" aria-controls="rules-tooltip">
+                  Reglas RN-01..04
+                </button>
+              </div>
+              <div id="rules-tooltip" class="tooltip-inline" role="note">
+                Escala numérica entera de <strong>0 a 100</strong> (mínima aprobatoria 70), número de control de <strong>8 dígitos</strong> y confirmación explícita del docente titular antes del registro en SII.
+              </div>
+              <ul class="rules-list">
+                <li>• Calificación entera de <strong>0 a 100</strong> (sin decimales ni valores negativos).</li>
+                <li>• Confianza OCR <strong>&lt; 90%</strong> se resalta para revisión prioritaria.</li>
+              </ul>
+            </div>
+
+            <!-- LEY DE PARKINSON: PRESELECCIÓN -->
+            <div class="form-grid">
+              <div class="field-group">
+                <label for="select-materia">Asignatura y Grupo</label>
+                <select id="select-materia" class="input-pill">
+                  <option value="SCC-1007 · Fundamentos de Ing. Software (5to A)">SCC-1007 · Fundamentos de Ing. Software (5to "A")</option>
+                  <option value="SCD-1015 · Lenguajes y Autómatas I (5to B)">SCD-1015 · Lenguajes y Autómatas I (5to "B")</option>
+                  <option value="AEC-1034 · Fundamentos de Telecomunicaciones (5to A)">AEC-1034 · Fundamentos de Telecomunicaciones (5to "A")</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="select-corte">Momento de Evaluación</label>
+                <select id="select-corte" class="input-pill">
+                  <option value="Corte 1 (Semana 6)">Corte 1 · Semana 6</option>
+                  <option value="Corte 2 (Semana 12)" selected>Corte 2 · Semana 12</option>
+                  <option value="Corte 3 (Semana 18)">Corte 3 · Semana 18</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- DROPZONE FUNCIONAL -->
+            <div id="dropzone" class="dropzone card-micro" role="button" tabindex="0" aria-label="Seleccionar archivo de lista parcial">
+              <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.pdf,.xlsx,.csv" hidden />
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1b396a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              <p class="drop-title">Arrastra tu lista aquí o haz clic para subir</p>
+              <p class="drop-sub">JPG, PNG, PDF o XLSX · Datos simulados de prueba</p>
+            </div>
+
+            <!-- UN ÚNICO CTA DOMINANTE + ACCIÓN TERCIARIA SUBORDINADA -->
+            <div class="action-stack">
+              <button type="button" id="btn-load-sim" class="btn-pill btn-primary full-width">
+                Extraer lista simulada (30 alumnos)
+              </button>
+              <button type="button" id="btn-reset-sim" class="link-tertiary">
+                Limpiar tabla y reiniciar flujo
+              </button>
+            </div>
+
+            <!-- MÉTRICAS DE TIEMPO EN VIVO (LEY DE MILLER: CHUNKING DE 3 DATOS) -->
+            <div class="metrics-strip card-micro">
+              <div class="metric-mini">
+                <span class="metric-label">Lectura OCR</span>
+                <strong id="live-ocr-time" class="num-tab">0.0 s</strong>
+              </div>
+              <div class="metric-mini">
+                <span class="metric-label">Precisión</span>
+                <strong id="live-ocr-acc" class="num-tab">—</strong>
+              </div>
+              <div class="metric-mini">
+                <span class="metric-label">Ciclo total</span>
+                <strong id="live-cycle-time" class="num-tab">0 s</strong>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- PANEL DERECHO: PRE-VALIDACIÓN OCR Y CONFIRMACIÓN HUMAN-IN-THE-LOOP -->
+        <section class="card-outer panel-right">
+          <div class="card-inner">
+            <div class="panel-top-row">
+              <div>
+                <h2 class="section-title">2. Pre-validación OCR y Confirmación</h2>
+                <p class="muted-text">Revisa los valores detectados y corrige cualquier celda marcada antes de registrar el acta en el SII.</p>
+              </div>
+              <div class="summary-badges" id="table-counters">
+                <span class="badge badge-neutral">0 registros</span>
+              </div>
+            </div>
+
+            <!-- REGLA UX: DI QUÉ FALTA PARA CONTINUAR -->
+            <div id="blocker-banner" class="blocker-box card-micro" role="status">
+              <strong>Para continuar:</strong> Sube una lista o presiona <em>«Extraer lista simulada (30 alumnos)»</em> en el panel izquierdo.
+            </div>
+
+            <!-- SKELETON LOADER -->
+            <div id="skeleton-loader" class="skeleton-wrap hidden" aria-label="Procesando extracción OCR">
+              <div class="skeleton-line w-80"></div>
+              <div class="skeleton-line w-100"></div>
+              <div class="skeleton-line w-95"></div>
+              <div class="skeleton-line w-90"></div>
+              <div class="skeleton-line w-85"></div>
+            </div>
+
+            <!-- ESTADO VACÍO -->
+            <div id="empty-state" class="empty-box card-micro">
+              <p><strong>No hay calificaciones extraídas todavía</strong></p>
+              <p class="muted-text">Al procesar una lista se cargarán 30 registros simulados (24669001–24669030) con alertas automáticas de rango y confianza OCR.</p>
+            </div>
+
+            <!-- TABLA DE PRE-VALIDACIÓN -->
+            <div id="table-container" class="hidden">
+              <div class="table-toolbar">
+                <label for="search-student" class="sr-only">Buscar estudiante</label>
+                <input type="text" id="search-student" class="input-pill search-input" placeholder="Filtrar por número de control o nombre..." />
+                <button type="button" id="btn-verify-ocr" class="btn-pill btn-secondary">
+                  Marcar celdas OCR como revisadas
+                </button>
+              </div>
+
+              <div class="table-scroll card-micro">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>No. Control</th>
+                      <th>Estudiante Simulado</th>
+                      <th>Confianza OCR</th>
+                      <th>Calificación (0–100)</th>
+                      <th>Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody id="students-tbody"></tbody>
+                </table>
+              </div>
+
+              <div class="confirm-bar">
+                <p class="confirm-hint" id="confirm-hint-text">
+                  Corrige las celdas resaltadas para habilitar el registro oficial.
+                </p>
+                <button type="button" id="btn-open-confirm" class="btn-pill btn-accent" disabled>
+                  Confirmar y registrar acta en SII
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         VISTA 03: TABLERO JEFATURA ACADÉMICA (BENTO GRID)
+         ========================================================= -->
+    <section id="view-jefatura" class="view-section hidden">
+      <div class="bento-grid">
+        <div class="card-outer bento-kpi">
+          <div class="card-inner bg-soft">
+            <span class="badge badge-neutral">Avance Corte 2 · Semana 12</span>
+            <div class="kpi-big num-tab" id="kpi-avance-pct">66.7%</div>
+            <p class="muted-text" id="kpi-avance-desc">2 de 3 grupos departamentales registrados en SII</p>
+          </div>
+        </div>
+
+        <div class="card-outer bento-kpi">
+          <div class="card-inner bg-soft">
+            <span class="badge badge-neutral">Ahorro frente a AS-IS</span>
+            <div class="kpi-big num-tab" id="kpi-tiempo-ahorrado">86 min</div>
+            <p class="muted-text">Tiempo recuperado vs. captura manual (45 min/grupo)</p>
+          </div>
+        </div>
+
+        <div class="card-outer bento-kpi">
+          <div class="card-inner bg-soft">
+            <span class="badge badge-neutral">Trazabilidad digital</span>
+            <div class="kpi-big num-tab" id="kpi-acuses">2 Acuses</div>
+            <p class="muted-text">Recepción sin papel (TecNM-AC-PO-003)</p>
+          </div>
+        </div>
+
+        <div class="card-outer bento-wide">
+          <div class="card-inner">
+            <div class="panel-top-row">
+              <div>
+                <h2 class="section-title">Seguimiento Departamental de Actas Parciales</h2>
+                <p class="muted-text">Monitoreo en tiempo real de grupos entregados y pendientes por corte parcial.</p>
+              </div>
+              <div class="toolbar-inline">
+                <label for="filter-status" class="sr-only">Filtrar por estado</label>
+                <select id="filter-status" class="input-pill">
+                  <option value="ALL">Todos los grupos</option>
+                  <option value="ENTREGADO">Entregados en SII</option>
+                  <option value="PENDIENTE">Pendientes</option>
+                </select>
+                <button type="button" id="btn-export-json" class="btn-pill btn-primary">
+                  Descargar paquete SII (JSON)
+                </button>
+              </div>
+            </div>
+
+            <div class="table-scroll card-micro">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Asignatura</th>
+                    <th>Rol Docente</th>
+                    <th>Corte</th>
+                    <th>Alumnos</th>
+                    <th>Promedio</th>
+                    <th>Estado</th>
+                    <th>Sello de Tiempo</th>
+                  </tr>
+                </thead>
+                <tbody id="jefatura-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VISTA 04: PORTAL ESTUDIANTE (NOTIFICACIÓN INMEDIATA RF-06)
+         ========================================================= -->
+    <section id="view-estudiante" class="view-section hidden">
+      <div class="card-outer narrow-wrap">
+        <div class="card-inner">
+          <h2 class="section-title">Consulta de Notificación Parcial (Estudiante)</h2>
+          <p class="muted-text">
+            Ingresa un número de control simulado (24669001 a 24669030) para consultar el aviso emitido al confirmarse el acta parcial.
+          </p>
+
+          <form id="student-lookup-form" class="student-lookup-row" novalidate>
+            <div class="lookup-field-wrap">
+              <label for="student-id-input" class="sr-only">Número de control simulado</label>
+              <input type="text" id="student-id-input" class="input-pill num-tab" value="24669001" maxlength="8" placeholder="8 dígitos (ej. 24669001)" />
+              <span class="field-feedback" id="student-id-feedback">Número de control válido de 8 dígitos (rango 24669001–24669030).</span>
+            </div>
+            <button type="submit" class="btn-pill btn-primary">Consultar calificación</button>
+          </form>
+
+          <div id="student-notification-card" class="notification-box card-micro">
+            <div class="notif-header">
+              <span class="badge badge-neutral" id="notif-status-badge">En espera de confirmación docente</span>
+              <span class="muted-text num-tab" id="notif-timestamp">—</span>
+            </div>
+            <h3 id="notif-subject">SCC-1007 · Fundamentos de Ingeniería de Software (5to "A")</h3>
+            <p id="notif-student-name">Estudiante simulado: <strong class="num-tab">24669001 — ALUMNO SIMULADO 01</strong></p>
+            <div class="notif-grade-row">
+              <span>Calificación Corte 2 (Semana 12):</span>
+              <strong class="grade-display num-tab" id="notif-grade-value">Sin publicar</strong>
+            </div>
+            <p class="muted-text" id="notif-footer-msg">
+              Confirma el acta en la vista <em>Portal Docente</em> para generar la notificación inmediata (cumplimiento Cap. 5 TecNM).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VISTA 05: PRUEBAS DE USABILIDAD SUS (E4)
+         ========================================================= -->
+    <section id="view-sus" class="view-section hidden">
+      <div class="split-layout">
+        <div class="card-outer panel-left">
+          <div class="card-inner bg-soft">
+            <h2 class="section-title">Cuestionario SUS (Brooke, 1996)</h2>
+            <p class="muted-text">
+              Registra la evaluación de usabilidad de 5 participantes tras completar el flujo (escala 1 = desacuerdo a 5 = de acuerdo).
+            </p>
+
+            <form id="sus-form" novalidate>
+              <div class="form-grid">
+                <div class="field-group">
+                  <label for="sus-initials">Iniciales del participante (sin nombre completo)</label>
+                  <input type="text" id="sus-initials" class="input-pill" maxlength="6" placeholder="ej. J.M.R." required />
+                  <span class="field-feedback" id="sus-initials-msg">Usa solo iniciales (2 a 6 caracteres).</span>
+                </div>
+                <div class="field-group">
+                  <label for="sus-time">Tiempo de tarea cronometrado (segundos)</label>
+                  <input type="number" id="sus-time" class="input-pill num-tab" min="5" max="600" placeholder="ej. 54" required />
+                  <span class="field-feedback" id="sus-time-msg">Meta operativa TO-BE: ≤ 120 segundos.</span>
+                </div>
+              </div>
+
+              <div id="sus-questions-list" class="sus-list"></div>
+
+              <p class="privacy-note">
+                Aviso de privacidad: Los resultados se registran con iniciales anónimas en entorno de prueba conforme al <a href="#legal-footer">Aviso de Privacidad del TecNM</a>.
+              </p>
+
+              <button type="submit" id="btn-save-sus" class="btn-pill btn-primary full-width">
+                Calcular y guardar puntaje SUS
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card-outer panel-right">
+          <div class="card-inner">
+            <div class="panel-top-row">
+              <div>
+                <h2 class="section-title">Resultados de Prueba SUS (Meta ≥ 75 pts)</h2>
+                <p class="muted-text">Tabla consolidada para documentar la validación empírica en la Sección 08.</p>
+              </div>
+              <div class="kpi-pill-box">
+                <span>Promedio grupal:</span>
+                <strong id="sus-avg-score" class="num-tab">0.0</strong>
+              </div>
+            </div>
+
+            <div class="table-scroll card-micro">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Iniciales</th>
+                    <th>Tiempo Tarea</th>
+                    <th>Puntaje SUS</th>
+                    <th>Resultado</th>
+                  </tr>
+                </thead>
+                <tbody id="sus-results-tbody">
+                  <tr>
+                    <td colspan="5" class="muted-text center-cell">Sin evaluaciones registradas todavía. Completa el cuestionario izquierdo para calcular el primer puntaje.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PIE DE PÁGINA INSTITUCIONAL COMPLETO -->
+    <footer id="legal-footer" class="card-outer footer-section">
+      <div class="footer-grid">
+        <div>
+          <strong>Instituto Tecnológico de Matehuala · TecNM Campus Matehuala</strong>
+          <p class="muted-text">Carretera 57 km 5, Tramo Matehuala-Saltillo, Col. Aviación, C.P. 78746, Matehuala, S.L.P. · <a href="https://matehuala.tecnm.mx" target="_blank" rel="noopener noreferrer">matehuala.tecnm.mx</a></p>
+        </div>
+        <div class="footer-links">
+          <button type="button" class="link-tertiary" data-legal="privacidad">Aviso de Privacidad</button>
+          <button type="button" class="link-tertiary" data-legal="terminos">Términos de Uso</button>
+          <button type="button" class="link-tertiary" data-legal="soporte">Contacto y Soporte</button>
+        </div>
+      </div>
+
+      <details class="footer-accordion">
+        <summary>Marco normativo TecNM y trazabilidad IEEE/ISO/IEC 29148</summary>
+        <div class="accordion-body">
+          <p><strong>Normativa institucional:</strong> Manual de Lineamientos Académico-Administrativos del TecNM (Cap. 5), Procedimiento SGC TecNM-AC-PO-003 y Reglamento Interior Docente (Art. 11).</p>
+          <p><strong>Soporte y desarrollo:</strong> Módulo de apoyo a captura parcial vinculado al SII · Departamento de Sistemas y Computación · Proyecto académico (Control 24660179).</p>
+        </div>
+      </details>
+    </footer>
+  </div>
+
+  <!-- DIALOG MODAL BLOQUEANTE: CONFIRMACIÓN CRÍTICA DE ACTA (RN-04) -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card card-outer">
+      <div class="card-inner">
+        <span class="badge badge-guinda">Acción irreversible · Art. 11 Reglamento Docente</span>
+        <h3 id="modal-title" class="section-title">¿Confirmar y registrar acta parcial en el SII?</h3>
+        <p class="muted-text" id="modal-summary-text">
+          Se registrarán 30 calificaciones validadas en el lote SII y se emitirán notificaciones a la Jefatura Académica y a los estudiantes. Esta acción oficializa el corte parcial.
+        </p>
+        <div class="modal-actions">
+          <button type="button" id="btn-cancel-modal" class="link-tertiary">Cancelar y seguir revisando</button>
+          <button type="button" id="btn-confirm-send" class="btn-pill btn-primary">Confirmar y enviar acta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIALOG MODAL AVISO DE PRIVACIDAD / TÉRMINOS / SOPORTE -->
+  <div id="legal-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+    <div class="modal-card card-outer">
+      <div class="card-inner">
+        <h3 id="legal-modal-title" class="section-title">Información Institucional</h3>
+        <p class="muted-text" id="legal-modal-body"></p>
+        <div class="modal-actions">
+          <button type="button" id="btn-close-legal" class="btn-pill btn-primary">Cerrar aviso</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
