@@ -1,0 +1,291 @@
+{
+  "name": "SCIC - Orquestación Completa (Sheets + Validación + Gmail)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "scic-recepcion-acta",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "95cd5bf8-1d53-44cf-919b-68c1701a3a0b",
+      "name": "1. Webhook Recepción Lista",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -80,
+        0
+      ],
+      "webhookId": "0fdcbddd-4700-4091-9a52-502e850bc1f1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normaliza lote recibido desde Web UI y verifica reglas TecNM (RN-01 a RN-04)\nconst body = $input.first().json.body || $input.first().json;\nconst materia = body.materia || 'SCC-1007 · Fundamentos de Ing. Software (5to A)';\nconst corte = body.corte || 'Corte 2 (Semana 12)';\nconst folio = body.folio || ('SCIC-2026-' + Math.floor(100 + Math.random() * 900));\n\nconst registros = Array.isArray(body.registros) && body.registros.length ? body.registros : [\n  { id: '24669001', name: 'ALUMNO SIMULADO 01', grade: 92, confidence: 99 },\n  { id: '24669002', name: 'ALUMNO SIMULADO 02', grade: 85, confidence: 98 },\n  { id: '24669003', name: 'ALUMNO SIMULADO 03', grade: 78, confidence: 95 }\n];\n\nlet alertas = 0;\nconst procesados = registros.map(r => {\n  const cal = Number(r.grade);\n  const valida = Number.isInteger(cal) && cal >= 0 && cal <= 100;\n  const bajaConfianza = Number(r.confidence || 98) < 90;\n  if (!valida || bajaConfianza) alertas++;\n  return {\n    no_control: String(r.id),\n    nombre: r.name,\n    calificacion: cal,\n    confianza_ocr: r.confidence || 98,\n    estado_regla: valida && !bajaConfianza ? 'VALIDADO' : 'REQUIERE_REVISION'\n  };\n});\n\nconst promedio = (procesados.reduce((acc, x) => acc + x.calificacion, 0) / procesados.length).toFixed(1);\n\nreturn [{\n  json: {\n    folio,\n    institucion: 'TecNM Campus Matehuala',\n    materia,\n    corte,\n    total_alumnos: procesados.length,\n    alertas_detectadas: alertas,\n    promedio_grupo: promedio,\n    timestamp: new Date().toLocaleString('es-MX'),\n    lote_sii: procesados\n  }\n}];"
+      },
+      "id": "625dc2fb-0d67-463a-af8b-641dfab1bb68",
+      "name": "2. Parser OCR + Reglas TecNM",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.alertas_detectadas }}",
+              "operation": "equal",
+              "value2": 0
+            }
+          ],
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          }
+        },
+        "options": {}
+      },
+      "id": "221b6b52-4d7d-4908-bed5-f25ebc449e8e",
+      "name": "3. ¿Acta Válida (0 Alertas)?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "scictecnmdemo+jefatura@gmail.com",
+        "subject": "={{ 'Acuse de Entrega Parcial SCIC — ' + $json.materia + ' (' + $json.corte + ')' }}",
+        "emailType": "text",
+        "message": "={{ 'TECNOLÓGICO NACIONAL DE MÉXICO · CAMPUS MATEHUALA\\nSISTEMA DE CARGA INTELIGENTE DE CALIFICACIONES PARCIALES (SCIC)\\n\\nAcuse Digital de Cumplimiento (Procedimiento TecNM-AC-PO-003)\\n\\nFolio de registro: ' + $json.folio + '\\nAsignatura: ' + $json.materia + '\\nMomento parcial: ' + $json.corte + '\\nTotal de estudiantes evaluados: ' + $json.total_alumnos + '\\nPromedio grupal: ' + $json.promedio_grupo + '\\nFecha y hora de confirmación docente: ' + $json.timestamp + '\\n\\nEste acuse acredita la entrega digital del reporte parcial sin requerir recepción física en ventanilla.' }}",
+        "options": {}
+      },
+      "id": "043c9f8c-6470-42fb-965c-84b57b4e5adc",
+      "name": "4A. Gmail Acuse Jefatura",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        656,
+        -160
+      ],
+      "webhookId": "9a2480ac-94fd-4a7a-b5c8-af0d304f75dd",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GAaB2sWsHd8o0mgB",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1CgguqMQ21R-y2ZAXRvAJG4vPukAgZHyBjjXtMvHCmYs",
+          "mode": "list",
+          "cachedResultName": "[Datos_Simulados]5to_IngSistemas_Sistemas Operativos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CgguqMQ21R-y2ZAXRvAJG4vPukAgZHyBjjXtMvHCmYs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CgguqMQ21R-y2ZAXRvAJG4vPukAgZHyBjjXtMvHCmYs/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "a73e9212-0858-45d4-b415-e591595b054b",
+      "name": "4B. Google Sheets Directorio Alumnos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        656,
+        16
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ljdnLVv2MiODRKqL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Cruza el lote validado de SCIC con los correos leídos de Google Sheets\nconst acta = $('3. ¿Acta Válida (0 Alertas)?').first().json;\nconst rows = $input.all().map(i => i.json);\n\n// Mapa rápido por número de control (acepta columna 'no_control', 'matricula' o 'id')\nconst emailMap = {};\nrows.forEach(r => {\n  const key = String(r.no_control || r.matricula || r.id || '').trim();\n  const mail = String(r.correo || r.email || r.Correo || '').trim();\n  if (key && mail) emailMap[key] = mail;\n});\n\n// Limitamos a los primeros 5 registros con correo en entorno de prueba para evitar spam en Gmail\nconst notificaciones = acta.lote_sii\n  .filter(stu => emailMap[stu.no_control])\n  .slice(0, 5)\n  .map(stu => ({\n    json: {\n      to: emailMap[stu.no_control],\n      no_control: stu.no_control,\n      nombre: stu.nombre,\n      calificacion: stu.calificacion,\n      materia: acta.materia,\n      corte: acta.corte,\n      folio: acta.folio,\n      timestamp: acta.timestamp\n    }\n  }));\n\nreturn notificaciones;"
+      },
+      "id": "53cf8269-e3a6-4a99-9a81-0e1448eca161",
+      "name": "5. Cruzar Notas con Correos (Top 5 Demo)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ 'Notificación de Calificación Parcial — ' + $json.materia }}",
+        "emailType": "text",
+        "message": "={{ 'Hola ' + $json.nombre + ' (No. Control: ' + $json.no_control + '),\\n\\nTe informamos que tu docente titular ha confirmado el acta parcial en el Sistema de Carga Inteligente de Calificaciones (SCIC - TecNM Campus Matehuala):\\n\\n• Asignatura: ' + $json.materia + '\\n• Evaluación: ' + $json.corte + '\\n• Calificación registrada: ' + $json.calificacion + ' / 100\\n• Folio de acta: ' + $json.folio + '\\n• Fecha y hora: ' + $json.timestamp + '\\n\\nAviso emitido en cumplimiento al Capítulo 5 del Manual de Lineamientos Académico-Administrativos del TecNM.' }}",
+        "options": {}
+      },
+      "id": "30612063-4b07-4cb7-8220-8abb17955c42",
+      "name": "6. Gmail Aviso a Estudiantes",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1136,
+        16
+      ],
+      "webhookId": "edd5a3fb-1bfc-433d-8b23-6a8339d2c0be",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GAaB2sWsHd8o0mgB",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\nreturn [{\n  json: {\n    status: 'BLOQUEADO_REVISION_HUMANA',\n    folio: data.folio,\n    mensaje: `Se detectaron ${data.alertas_detectadas} registro(s) con alertas de rango o baja confianza OCR.`,\n    lote_sii: data.lote_sii\n  }\n}];"
+      },
+      "id": "97df77fc-d2fd-40b9-9437-c990ed032a82",
+      "name": "4C. Bloqueo Human-in-the-Loop",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        656,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, folio: $('2. Parser OCR + Reglas TecNM').first().json.folio, mensaje: 'Flujo SCIC ejecutado y notificaciones emitidas.' }) }}",
+        "options": {}
+      },
+      "id": "9cd5777f-c867-4f75-bafd-0fab239045c5",
+      "name": "7. Respuesta JSON a Web UI",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1376,
+        -80
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "1. Webhook Recepción Lista": {
+      "main": [
+        [
+          {
+            "node": "2. Parser OCR + Reglas TecNM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Parser OCR + Reglas TecNM": {
+      "main": [
+        [
+          {
+            "node": "3. ¿Acta Válida (0 Alertas)?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. ¿Acta Válida (0 Alertas)?": {
+      "main": [
+        [
+          {
+            "node": "4A. Gmail Acuse Jefatura",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "4B. Google Sheets Directorio Alumnos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "4C. Bloqueo Human-in-the-Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4A. Gmail Acuse Jefatura": {
+      "main": [
+        [
+          {
+            "node": "7. Respuesta JSON a Web UI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4B. Google Sheets Directorio Alumnos": {
+      "main": [
+        [
+          {
+            "node": "5. Cruzar Notas con Correos (Top 5 Demo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5. Cruzar Notas con Correos (Top 5 Demo)": {
+      "main": [
+        [
+          {
+            "node": "6. Gmail Aviso a Estudiantes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6. Gmail Aviso a Estudiantes": {
+      "main": [
+        [
+          {
+            "node": "7. Respuesta JSON a Web UI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6f42f3fc-9b72-4291-ae7e-6e312a87725b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7e360080a8dc4e295410cbc969da4f32bbb12163b9096db7ed77bd5845db955f"
+  },
+  "nodeGroups": [],
+  "id": "slWTnuwyUFdkm7LM",
+  "tags": []
+}
